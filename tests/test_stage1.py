@@ -1,11 +1,9 @@
-"""Unit tests for Stage 1: algebraic parser and IR CLI output."""
+"""Unit tests for Stage 1: algebraic parser and IR formatting."""
 
-import contextlib
-import io
 import unittest
 from pathlib import Path
 
-from src.assembler import EXIT_SUCCESS, assemble_to_ir, main
+from src.assembler import assemble_to_ir, format_ir_report
 from src.isa import (
     Instruction,
     MAX_ADDR_VALUE,
@@ -27,7 +25,7 @@ EXPECTED_SPEC_IR = [
     Instruction(opcode=OP_MIN, field_b=411, field_c=250, field_d=205),
 ]
 
-EXPECTED_TEST_MODE_OUTPUT = "\n".join(
+EXPECTED_IR_REPORT = "\n".join(
     [
         "A=47, B=257, C=56",
         "A=236, B=438, C=372",
@@ -45,17 +43,10 @@ class TestStage1AssemblerIR(unittest.TestCase):
         instructions = assemble_to_ir(SPEC_PROGRAM_PATH)
         self.assertEqual(instructions, EXPECTED_SPEC_IR)
 
-    def test_cli_test_mode_output(self) -> None:
-        """CLI --test prints fields and values matching the specification."""
-        buffer = io.StringIO()
-        with contextlib.redirect_stdout(buffer):
-            code = main(
-                [str(SPEC_PROGRAM_PATH), "unused.bin", "--test"]
-            )
-        self.assertEqual(code, EXIT_SUCCESS)
-        self.assertEqual(
-            buffer.getvalue().strip(), EXPECTED_TEST_MODE_OUTPUT
-        )
+    def test_ir_report_format(self) -> None:
+        """IR formatter produces fields and values matching specification."""
+        instructions = assemble_to_ir(SPEC_PROGRAM_PATH)
+        self.assertEqual(format_ir_report(instructions), EXPECTED_IR_REPORT)
 
     def test_ignores_blank_lines_and_comments(self) -> None:
         """Blank lines and inline comments are skipped during parsing."""
