@@ -9,10 +9,15 @@ case "$1" in
         shift
         python3 -m src.assembler "$@"
         ;;
+    run)
+        shift
+        python3 -m src.interpreter "$@"
+        ;;
     *)
         echo "Usage:"
         echo "  ./run.sh test"
         echo "  ./run.sh asm <source.asm> <output.bin> [--test]"
+        echo "  ./run.sh run <program.bin> <dump.csv> <start:end>"
         exit 1
         ;;
 esac
