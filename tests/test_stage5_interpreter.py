@@ -15,7 +15,6 @@ from src.interpreter import (
 from src.isa import (
     Instruction,
     OP_LOAD_CONST,
-    OP_MIN,
     OP_READ_MEM,
     OP_WRITE_MEM,
 )
@@ -69,15 +68,6 @@ class TestStage5Interpreter(unittest.TestCase):
             parse_address_range("bad_range")
         with self.assertRaises(ValueError):
             parse_address_range("20:10")
-
-    def test_min_op_raises_not_implemented_on_stage5(self) -> None:
-        """ALU min() is deferred until Stage 7."""
-        program = [
-            Instruction(opcode=OP_MIN, field_b=100, field_c=101, field_d=102)
-        ]
-        interpreter = Interpreter()
-        with self.assertRaises(NotImplementedError):
-            interpreter.run(encode_program(program))
 
 
 if __name__ == "__main__":

@@ -37,6 +37,16 @@ class Interpreter:
         """Return the unified memory instance of the virtual machine."""
         return self._memory
 
+    def _execute_min(self, instruction: Instruction) -> None:
+        """Execute binary min() with indirect addressing via field B."""
+        if instruction.field_d is None:
+            raise ValueError("Instruction min() requires field D")
+        first_operand = self._memory.read(instruction.field_d)
+        indirect_address = self._memory.read(instruction.field_b)
+        second_operand = self._memory.read(indirect_address)
+        result = min(first_operand, second_operand)
+        self._memory.write(instruction.field_c, result)
+
     def execute(self, instruction: Instruction) -> None:
         """Execute a single decoded IR instruction."""
         if instruction.opcode == OP_LOAD_CONST:
@@ -51,7 +61,8 @@ class Interpreter:
             self._memory.write(instruction.field_c, value)
             return
         if instruction.opcode == OP_MIN:
-            raise NotImplementedError("ALU min() is not implemented yet")
+            self._execute_min(instruction)
+            return
         raise ValueError(f"Unsupported opcode: {instruction.opcode}")
 
     def run(self, code: bytes) -> None:
