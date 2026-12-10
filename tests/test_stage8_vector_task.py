@@ -7,10 +7,7 @@ import tempfile
 import unittest
 from pathlib import Path
 
-from src.assembler import EXIT_SUCCESS as ASM_OK
-from src.assembler import main as asm_main
-from src.interpreter import EXIT_SUCCESS as VM_OK
-from src.interpreter import main as vm_main
+from src import assembler, interpreter
 
 VECTOR_TASK_PATH = Path(__file__).parent / "programs" / "vector_min6.asm"
 VECTOR1_START = 1000
@@ -31,11 +28,15 @@ class TestStage8VectorTask(unittest.TestCase):
             bin_path = Path(tmp_dir) / "vector_min6.bin"
             csv_path = Path(tmp_dir) / "vector_min6_dump.csv"
             with contextlib.redirect_stdout(io.StringIO()):
-                asm_code = asm_main([str(VECTOR_TASK_PATH), str(bin_path)])
-            self.assertEqual(asm_code, ASM_OK)
+                asm_code = assembler.main(
+                    [str(VECTOR_TASK_PATH), str(bin_path)]
+                )
+            self.assertEqual(asm_code, assembler.EXIT_SUCCESS)
 
-            vm_code = vm_main([str(bin_path), str(csv_path), DUMP_RANGE])
-            self.assertEqual(vm_code, VM_OK)
+            vm_code = interpreter.main(
+                [str(bin_path), str(csv_path), DUMP_RANGE]
+            )
+            self.assertEqual(vm_code, interpreter.EXIT_SUCCESS)
 
             with csv_path.open("r", encoding="utf-8", newline="") as handle:
                 rows = list(csv.DictReader(handle))

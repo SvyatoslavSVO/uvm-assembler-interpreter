@@ -7,10 +7,7 @@ import tempfile
 import unittest
 from pathlib import Path
 
-from src.assembler import EXIT_SUCCESS as ASM_OK
-from src.assembler import main as asm_main
-from src.interpreter import EXIT_SUCCESS as VM_OK
-from src.interpreter import main as vm_main
+from src import assembler, interpreter
 
 PROGRAMS_DIR = Path(__file__).parent / "programs"
 EXAMPLE1_PATH = PROGRAMS_DIR / "example1_clamp_upper.asm"
@@ -28,11 +25,11 @@ def _run_program_dump(source_path: Path, dump_range: str) -> dict[int, int]:
         bin_path = Path(tmp_dir) / "program.bin"
         csv_path = Path(tmp_dir) / "dump.csv"
         with contextlib.redirect_stdout(io.StringIO()):
-            asm_code = asm_main([str(source_path), str(bin_path)])
-        if asm_code != ASM_OK:
+            asm_code = assembler.main([str(source_path), str(bin_path)])
+        if asm_code != assembler.EXIT_SUCCESS:
             raise AssertionError(f"Assembler failed with code {asm_code}")
-        vm_code = vm_main([str(bin_path), str(csv_path), dump_range])
-        if vm_code != VM_OK:
+        vm_code = interpreter.main([str(bin_path), str(csv_path), dump_range])
+        if vm_code != interpreter.EXIT_SUCCESS:
             raise AssertionError(f"Interpreter failed with code {vm_code}")
         with csv_path.open("r", encoding="utf-8", newline="") as handle:
             return {
